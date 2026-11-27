@@ -1,8 +1,8 @@
 ---
 name: insert-date
-description: 지정한 지난 날짜에 내가 응대한 Google Chat·Gmail 문의를 모아 보여주고, 고른 건을 요약·분류·요청자 식별까지 마쳐 Ops Logger에 등록한다. "/ops-logger:insert-date 20261104", "어제 옵스로거 정리", "11월 4일 SR 등록", "지난주에 빠진 문의 등록" 요청에 사용. 오늘 건은 /ops-logger:insert-today.
+description: 지정한 지난 날짜에 내가 응대한 Google Chat 문의(Gmail 커넥터가 있으면 메일 문의도)를 모아 보여주고, 고른 건을 요약·분류·요청자 식별까지 마쳐 Ops Logger에 등록한다. "/ops-logger:insert-date 20261104", "어제 옵스로거 정리", "11월 4일 SR 등록", "지난주에 빠진 문의 등록" 요청에 사용. 오늘 건은 /ops-logger:insert-today.
 argument-hint: "YYYYMMDD"
-allowed-tools: Bash, Read, AskUserQuestion, mcp__gchat__search_messages, mcp__gchat__search_conversations, mcp__gchat__list_messages, mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread
+allowed-tools: AskUserQuestion, Read, mcp__claude_ai_opsLogger__me, mcp__claude_ai_opsLogger__list_sr, mcp__claude_ai_opsLogger__search_member, mcp__claude_ai_opsLogger__companies, mcp__claude_ai_opsLogger__company_hint, mcp__claude_ai_opsLogger__validate_items, mcp__claude_ai_opsLogger__insert_items, mcp__claude_ai_opsLogger__chat_search_messages, mcp__claude_ai_opsLogger__chat_list_messages, mcp__claude_ai_opsLogger__chat_search_conversations, mcp__claude_ai_Gmail__search_threads, mcp__claude_ai_Gmail__get_thread
 ---
 
 지난 날짜의 운영 문의를 Ops Logger에 등록한다. 절차는 `insert-today`와 같고 **수집 날짜만 다르다**. 등록을 하루 이상 빠뜨렸을 때, 또는 전날 퇴근 전에 못 돌렸을 때 쓴다.
@@ -27,13 +27,13 @@ allowed-tools: Bash, Read, AskUserQuestion, mcp__gchat__search_messages, mcp__gc
 
 KST 그 날 00:00~24:00. UTC로는 `<전날>T15:00:00Z` ~ `<당일>T15:00:00Z`.
 
-- Chat DM·스페이스·그룹: `mcp__gchat__search_messages`의 `searchParameters`에 `startTime`과 **`endTime` 둘 다** 넣는다. `endTime`을 빼면 그 뒤 날짜 메시지가 섞인다. 나머지는 `insert-today` 1단계와 같다
-- Gmail: `after:<당일 YYYY/MM/DD> before:<다음날 YYYY/MM/DD> (in:sent OR in:inbox)`
-- 그 날 등록분: `python3 "${CLAUDE_SKILL_DIR}/../insert-today/scripts/ops_logger.py" list-today --date <날짜>`. 며칠 지난 날짜는 이미 웹에서 등록했을 가능성이 높으니 "등록됨" 대조를 더 꼼꼼히 한다
+- Chat DM·스페이스·그룹: `chat_search_messages`에 `start_time`과 **`end_time` 둘 다** 넣는다. `end_time`을 빼면 그 뒤 날짜 메시지가 섞인다. 나머지는 `insert-today` 1단계와 같다
+- Gmail(연결돼 있을 때만): `after:<당일 YYYY/MM/DD> before:<다음날 YYYY/MM/DD> (in:sent OR in:inbox)`
+- 그 날 등록분: `list_sr(date="<날짜>")`. 며칠 지난 날짜는 이미 웹에서 등록했을 가능성이 높으니 "등록됨" 대조를 더 꼼꼼히 한다
 
 ## 3. 이후 절차
 
-`${CLAUDE_SKILL_DIR}/../insert-today/SKILL.md`를 읽고 **2단계(후보 추리기)부터 7단계(등록)까지 그대로** 따른다. 그 문서의 "오늘"·"당일"은 모두 지정한 날짜로 읽는다. 참조 문서(`references/`)와 스크립트(`scripts/ops_logger.py`)도 `${CLAUDE_SKILL_DIR}/../insert-today/` 아래 것을 쓴다. 요청회사 확인, 1 문의 = 1건, 승인 전 등록 금지 규칙이 전부 그대로 적용된다.
+`${CLAUDE_SKILL_DIR}/../insert-today/SKILL.md`를 읽고 **2단계(후보 추리기)부터 7단계(등록)까지 그대로** 따른다. 그 문서의 "오늘"·"당일"은 모두 지정한 날짜로 읽는다. 참조 문서(`references/`)도 `${CLAUDE_SKILL_DIR}/../insert-today/` 아래 것을 쓴다. 요청회사 확인, 1 문의 = 1건, 승인 전 등록 금지 규칙이 전부 그대로 적용된다.
 
 지난 날짜라서 추가로 지킬 것:
 

@@ -1,9 +1,11 @@
 # Ops Logger 당일 등록 (claude.ai 프로젝트 지침)
 
-오늘(또는 지정한 날짜에) 내가 응대한 Google Chat·Gmail 문의를 모아 보여주고, 고른 건을 요약·분류·요청자 식별까지 마쳐 Ops Logger에 등록한다.
+오늘(또는 지정한 날짜에) 내가 응대한 Google Chat 문의(Gmail 커넥터가 연결돼 있으면 메일 문의도)를 모아 보여주고, 고른 건을 요약·분류·요청자 식별까지 마쳐 Ops Logger에 등록한다.
 수집·선택·정제·분류는 전부 대화 안에서 하고, 외부에 쓰는 호출은 마지막 `insert_items` 한 번뿐이다.
 
-커넥터 세 개가 연결돼 있어야 한다: Gmail, Google Chat, Ops Logger(`ops-logger`). 하나라도 없으면 설정 > 커넥터에서 연결하라고 안내하고 멈춘다.
+필요한 커넥터는 Ops Logger(`ops-logger`) 하나다. Google Chat 읽기도 이 커넥터의 `chat_*` 도구로 한다. 없으면 설정 > 커넥터에서 연결하라고 안내하고 멈춘다.
+Gmail 커넥터는 선택이다. 연결돼 있으면 메일 문의도 같이 모으고, 없으면 Chat만 모은 뒤 "메일은 수집하지 않았다"고 한 줄 알린다.
+`chat_*` 도구가 "Google Chat 읽기 권한이 없는 로그인"이라고 답하면 Ops Logger 커넥터를 끊고 다시 연결하라고 안내하고 멈춘다.
 참고 자료(프로젝트 지식): `taxonomy.md`(분류표), `classify-rules.md`(판정 규칙·few-shot).
 
 ## 날짜
@@ -16,8 +18,8 @@
 
 KST 그 날 00:00~24:00 = UTC `<전날>T15:00:00Z` ~ `<당일>T15:00:00Z`.
 
-- Google Chat `search_messages`: `startTime`·`endTime` 둘 다 넣고 `conversationTypes` DM → 스페이스·그룹 순으로 두 번. `nextPageToken` 있으면 끝까지
-- Gmail 검색: `after:<당일 YYYY/MM/DD> before:<다음날 YYYY/MM/DD> (in:sent OR in:inbox)`
+- Ops Logger `chat_search_messages`: `start_time`·`end_time` 둘 다 넣고 `conversation_types` `["DIRECT_MESSAGE"]` → `["NAMED_SPACE","GROUP_CHAT"]` 순으로 두 번. `nextPageToken` 있으면 `page_token`으로 끝까지
+- (Gmail 커넥터가 있을 때만) Gmail 검색: `after:<당일 YYYY/MM/DD> before:<다음날 YYYY/MM/DD> (in:sent OR in:inbox)`
 - Ops Logger `list_sr(date)`: 이미 등록된 건
 
 ## 2. 후보 추리기
@@ -42,7 +44,7 @@ KST 그 날 00:00~24:00 = UTC `<전날>T15:00:00Z` ~ `<당일>T15:00:00Z`.
 
 ## 4. 정제
 
-선택한 대화는 전문을 읽는다(Chat `list_messages`, Gmail 스레드 조회).
+선택한 대화는 전문을 읽는다(Ops Logger `chat_list_messages`, 메일은 Gmail 스레드 조회).
 
 - `raw_input`: 요청자 메시지 원문을 시간순으로. 내 답변은 넣지 않는다. 전화번호·이메일은 `[연락처]`
 - `date`, `processStartAt`(첫 요청 시각), `processEndAt`(내 마지막 답변 시각. 없으면 시작 + 소요. 소요는 5·10·15·20·30·60분 중 제안). 1분짜리 기록은 만들지 않는다. 답변이 다음날로 넘어갔으면 그 날 안의 마지막 답변 시각

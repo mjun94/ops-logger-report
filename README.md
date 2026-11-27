@@ -165,14 +165,17 @@ MIT — [LICENSE](./LICENSE)
 
 ## Ops Logger 당일 등록 플러그인 (`ops-logger`)
 
-퇴근 전 한 번, 오늘 응대한 Google Chat·Gmail 문의를 골라 Ops Logger에 등록합니다. 수집·선택·분류는 Claude Code 안에서 하고 마지막 등록만 API로 보냅니다.
+퇴근 전 한 번, 오늘 응대한 Google Chat 문의(Gmail 커넥터가 있으면 메일 문의도)를 골라 Ops Logger에 등록합니다. 수집·선택·분류는 Claude Code 안에서 하고 마지막 등록만 서버로 보냅니다.
+claude.ai의 **opsLogger** 커넥터 하나만 연결하면 됩니다. Google Chat 읽기도 이 커넥터가 맡습니다. 시크릿·이메일 입력·Python 설치는 필요 없습니다.
 
 ```
 /plugin marketplace add mjun94/ops-logger-report
 /plugin install ops-logger@jun-plugins
-/ops-logger:setup            # 처음 한 번: 이메일 저장 + Google Chat 서버 등록 → /mcp 인증
+/ops-logger:setup            # 처음 한 번: opsLogger 커넥터 연결 안내 + 연결 점검
 /ops-logger:insert-today     # 매일: 오늘 문의 수집 → 선택 → 분류 → 등록
 /ops-logger:insert-date 20261104   # 지난 날짜: 그 날 문의 수집 → 선택 → 분류 → 등록
 ```
 
-사용 매뉴얼: Confluence 그룹웨어팀 > Ops Logger 운영 가시화 > "Ops Logger 당일 등록 플러그인 사용 매뉴얼". 클라이언트 시크릿은 담당자에게 1:1로 받습니다. 레포에는 넣지 않습니다.
+사용 매뉴얼: Confluence 그룹웨어팀 > Ops Logger 운영 가시화 > "Ops Logger 당일 등록 플러그인 사용 매뉴얼".
+
+커넥터 연결: claude.ai → 설정 → 커넥터 → opsLogger → 연결 → `@vntgcorp.com` 계정 → Google Chat "보기" 권한 허용. 0.2.0 이하에서 올라온 경우 `/plugin marketplace update jun-plugins` 후 Claude Code를 다시 엽니다. 예전 설정(`~/.ops-logger/config.json`, `gchat` MCP 서버)은 더 쓰지 않습니다.

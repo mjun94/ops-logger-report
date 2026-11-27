@@ -1,8 +1,8 @@
 {
   "name": "ops-logger",
   "displayName": "Ops Logger 당일 등록",
-  "description": "오늘(또는 지정한 지난 날짜에) 내가 응대한 Google Chat·Gmail 문의를 모아 보여주고, 고른 건을 요약·분류·요청자 식별까지 마쳐 Ops Logger에 등록한다. 퇴근 전 한 번 실행.",
-  "version": "0.2.0",
+  "description": "오늘(또는 지정한 지난 날짜에) 내가 응대한 Google Chat 문의를 모아 보여주고, 고른 건을 요약·분류·요청자 식별까지 마쳐 Ops Logger에 등록한다. claude.ai의 opsLogger 커넥터 하나로 동작하고 Gmail 커넥터는 선택이다. 퇴근 전 한 번 실행.",
+  "version": "0.3.0",
   "author": {
     "name": "Jun"
   },
